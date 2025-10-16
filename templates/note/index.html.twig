@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notlar{% endblock %}
+
+{% block body %}
+    <h1>Not Listesi</h1>
+    {% if notes is empty %}
+        <p>Not added yet.</p>
+    {% else %}
+        <ul>
+            {% for note in notes %}
+                <li>
+                    <strong>{{ note.title }}</strong><br>
+                    {{ note.content }}<br>
+                    <small>{{ note.createdAt|date('Y-m-d H:i') }}</small>
+                    <a href="{{ path('note_edit', { id: note.id }) }}" class="btn btn-sm btn-warning">Update</a>
+                    <form action="{{ path('note_delete', { id: note.id }) }}" method="post" style="display:inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ note.id) }}">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                            Remove
+                        </button>
+                    </form>
+
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
