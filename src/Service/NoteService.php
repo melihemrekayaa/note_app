@@ -3,17 +3,26 @@
 namespace App\Service;
 
 use App\Entity\Note;
+use App\Event\NoteDeletedEvent;
 use App\Repository\NoteRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class NoteService
 {
     private EntityManagerInterface $entityManager;
     private NoteRepository $noteRepository;
+    private EventDispatcherInterface $eventDispatcher;
 
-    public function __construct(EntityManagerInterface $entityManager, NoteRepository $noteRepository){
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        NoteRepository $noteRepository,
+        EventDispatcherInterface $eventDispatcher
+    )
+    {
         $this->entityManager = $entityManager;
         $this->noteRepository = $noteRepository;
+        $this->eventDispatcher = $eventDispatcher;
     }
 
     public function create(string $title, string $content): Note{
@@ -44,5 +53,7 @@ class NoteService
     {
         $this->entityManager->remove($Note);
         $this->entityManager->flush();
+
+        $this->eventDispatcher->dispatch(new NoteDeletedEvent($Note));
     }
 }
