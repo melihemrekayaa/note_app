@@ -8,6 +8,7 @@ use App\Service\NoteService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 
@@ -77,4 +78,19 @@ final class NoteController extends AbstractController
 
         return $this->redirectToRoute('app_note');
     }
+
+    #[Route('/mailtest', name: 'mail_test')]
+    public function mailTest(MailerInterface $mailer): Response
+    {
+        $email = new \Symfony\Component\Mime\Email()
+            ->from('noreply@noteapp.test')
+            ->to('user@example.com')
+            ->subject('Mailtrap SMTP Test')
+            ->text('If you see this email in Mailtrap, SMTP integration works!');
+
+        $mailer->send($email);
+
+        return new Response('✅ Test mail sent successfully!');
+    }
+
 }
